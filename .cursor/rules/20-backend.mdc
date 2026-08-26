@@ -1,0 +1,42 @@
+---
+description: FastAPI backend standards
+globs: backend/**/*.py
+alwaysApply: false
+---
+
+# Backend Rules
+
+Use Python with FastAPI.
+
+## Design
+
+Keep:
+
+- API routes
+- services
+- models
+- calculation logic
+- database access
+
+separated.
+
+## Validation
+
+Validate external input using typed schemas.
+
+Never trust extracted PDF/OCR values automatically.
+
+## Astrology Engine
+
+The deterministic astrology engine must not depend on
+language-model output.
+
+## Errors
+
+Return meaningful API errors.
+
+Do not expose stack traces or secrets to clients.
+
+## Tests
+
+Backend calculation logic must have deterministic tests.

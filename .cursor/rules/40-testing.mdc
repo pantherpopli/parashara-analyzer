@@ -1,0 +1,29 @@
+---
+description: Testing and regression standards
+globs: tests/**/*, **/*_test.dart, **/test_*.py
+alwaysApply: false
+---
+
+# Testing Rules
+
+## General
+
+Do not remove tests just to make a build pass.
+
+## Astrology
+
+Every deterministic calculation should have fixed reference
+fixtures.
+
+Reference values should be preserved.
+
+## Regression
+
+When modifying an astrology calculation:
+
+1. Run existing tests.
+2. Compare against reference fixtures.
+3. Report differences.
+4. Do not silently update expected values.
+
+Expected values should only change after methodology review.

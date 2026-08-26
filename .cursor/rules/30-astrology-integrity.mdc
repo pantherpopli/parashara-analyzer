@@ -1,0 +1,89 @@
+---
+description: Astrology calculation integrity and methodology
+alwaysApply: true
+---
+
+# Astrology Integrity Rules
+
+## Absolute Rule
+
+Do not invent astrology calculations.
+
+## Source Priority
+
+When analyzing a chart:
+
+1. Verified structured source data
+2. Deterministic calculation engine
+3. Approved project methodology
+4. Rule-based analysis
+5. AI explanation
+
+Never reverse this order.
+
+## Input Validation
+
+If a PDF says one value and recalculation gives another:
+
+Do not silently overwrite either value.
+
+Record the discrepancy.
+
+## Missing Data
+
+If required data is missing:
+
+Do not guess.
+
+Return an explicit unresolved state.
+
+## Dasha
+
+Vimshottari Dasha dates must be generated from
+deterministic calculations and validated against
+reference datasets.
+
+## Rule Engine
+
+Rules must have:
+
+- rule ID
+- version
+- inputs
+- conditions
+- output
+- source
+- tests
+
+## AI
+
+The AI may explain an already-created finding.
+
+The AI must not create the underlying astronomical fact.
+
+
+## Information Authority
+
+### Level 1 — Approved Methodology
+
+Highest authority.
+
+Used for implementation.
+
+### Level 2 — Validated Reference Data
+
+Known charts and verified JHora outputs.
+
+Used for testing.
+
+### Level 3 — Project Decisions
+
+Architecture and product decisions.
+
+### Level 4 — Research
+
+Useful but not automatically authoritative.
+
+### Level 5 — Ideas
+
+Not implementation truth.

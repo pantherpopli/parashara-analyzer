@@ -1,0 +1,51 @@
+---
+description: Flutter frontend architecture and coding standards
+globs: **/*.dart
+alwaysApply: false
+---
+
+# Flutter Rules
+
+## Architecture
+
+Keep UI, state management, services and models separated.
+
+Prefer feature-based organization.
+
+Expected structure:
+
+lib/
+  app/
+  core/
+  features/
+  shared/
+
+## UI
+
+Design responsively for:
+
+- phones
+- tablets
+- Windows desktop
+
+Do not design only for a phone screen.
+
+## State
+
+Use the project's selected state-management approach consistently.
+
+Do not introduce another state-management library without
+a documented architectural reason.
+
+## Dependencies
+
+Before adding a Flutter package:
+
+1. Explain why it is needed.
+2. Check whether the existing Flutter SDK supports it.
+3. Consider Android legacy compatibility.
+4. Consider Windows compatibility.
+
+## Testing
+
+Add widget/unit tests for important user-facing behavior.

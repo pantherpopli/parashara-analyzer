@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+**/secrets/**
+**/credentials/**
+**/*.pem
+**/*.key
+
+# Python environments
+**/.venv/**
+**/venv/**
+
+# Build output
+**/build/**
+**/.dart_tool/**
+**/.gradle/**
+
+# Generated files
+**/generated/**
+**/exports/**
+
+# Private datasets
+**/private/**
+**/personal/**

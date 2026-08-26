@@ -1,0 +1,91 @@
+---
+description: Core Parashara Analyzer project rules
+alwaysApply: true
+---
+
+# Parashara Analyzer
+
+## Project Context
+
+This is Parashara Analyzer, a cross-platform astrology
+decoding and analysis application.
+
+The application targets:
+
+- Windows
+- Android
+- Android tablets
+- legacy Android devices where feasible
+
+## Knowledge Source
+
+The project has a separate Obsidian second brain.
+
+The Obsidian vault contains:
+
+- research
+- decisions
+- methodology
+- architecture knowledge
+- product ideas
+- testing knowledge
+
+When working on astrology methodology or product decisions,
+consult the appropriate approved documentation from the
+Obsidian `AI Context` folder.
+
+## Development Principle
+
+Think before changing code.
+
+For significant tasks:
+
+1. Inspect the existing repository.
+2. Inspect relevant project documentation.
+3. Produce a plan.
+4. Identify affected files.
+5. Implement the smallest appropriate change.
+6. Run tests.
+7. Summarize the result.
+
+Do not rewrite unrelated code.
+
+## Astrology Integrity
+
+Astrology calculations must be deterministic.
+
+Never use an LLM to calculate:
+
+- planetary longitude
+- signs
+- houses
+- Nakshatra
+- Pada
+- Vimshottari Dasha dates
+- divisional chart positions
+
+If a calculation is not implemented, state that it is not implemented.
+
+Never guess.
+
+## AI
+
+AI may explain verified structured results.
+
+AI may not become the source of calculation truth.
+
+## Security
+
+Never expose or commit:
+
+- API keys
+- credentials
+- passwords
+- private tokens
+- private Kundali reports
+
+## Git
+
+Make small, meaningful commits.
+
+Do not modify Git configuration unless explicitly instructed.
