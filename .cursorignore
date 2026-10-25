@@ -1,24 +1,41 @@
-# Secrets
+# Secrets and credentials
 .env
 .env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 **/secrets/**
 **/credentials/**
 **/*.pem
 **/*.key
+**/*secret*
+**/*credential*
 
-# Python environments
+# Python environments and cache
 **/.venv/**
 **/venv/**
+**/env/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
 
-# Build output
+# Flutter / Dart build and generated output
 **/build/**
 **/.dart_tool/**
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
 **/.gradle/**
-
-# Generated files
 **/generated/**
 **/exports/**
+**/.widget_preview/
 
-# Private datasets
+# Private files and personal reports
 **/private/**
 **/personal/**
+**/personal_reports/**
+**/private_reports/**
+**/kundali_private/**
+**/*.kundali.pdf
+**/*kundali*.pdf

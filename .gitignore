@@ -2,6 +2,7 @@
 *.class
 *.log
 *.pyc
+*.pyo
 *.swp
 .DS_Store
 .atom/
@@ -23,6 +24,36 @@ migrate_working_dir/
 # is commented out by default.
 #.vscode/
 
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/secrets/
+**/credentials/
+*.pem
+*.key
+
+# Private Kundali reports and personal data
+**/private/
+**/personal/
+**/personal_reports/
+**/private_reports/
+**/kundali_private/
+*.kundali.pdf
+*kundali*.pdf
+
+# Python virtual environments and cache
+.venv/
+venv/
+env/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id
@@ -31,6 +62,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+**/build/
 /coverage/
 
 # Symbolication related
