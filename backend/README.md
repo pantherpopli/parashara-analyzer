@@ -100,3 +100,39 @@ GET http://127.0.0.1:8000/api/v1/health
 
 Expected: HTTP 200 JSON with `status`, `service`, `version`, and
 `astrology_engine` set to `not_implemented`.
+
+## Local PostgreSQL 17 (M5B)
+
+Use Docker Desktop with Linux containers and a Python environment installed
+from requirements.txt. From the backend directory in PowerShell run
+
+```powershell
+.\.venv\Scripts\python.exe local_db.py
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --env-file .env.runtime --host 127.0.0.1
+```
+
+The first command starts Compose project `parashara-local`, applies migration
+001 and checks access. Repeat it after stopping Docker. The database listens
+on 127.0.0.1 port 55432. Keep the generated, Git-ignored .env.db and
+.env.runtime private. The first holds local bootstrap passwords and must stay
+paired with the volume. Only the second belongs in the API process. Existing
+environment variables take precedence over Uvicorn's env file.
+
+With DATABASE_URL unset, the default backend runs without PostgreSQL.
+Setting it requires a working pa_runtime connection and schema version 1 at
+startup. A blank value fails. M5B only checks connectivity and permissions.
+Document and decision data still disappear when FastAPI stops.
+
+For a separately provisioned database use the roles and schema from
+migrations/bootstrap.sql and supply MIGRATION_DATABASE_URL for pa_migrate.
+Run `python migrate.py up` to install the transactional schema. The down
+command is for empty test schemas only and refuses populated documents.
+Use `python test_postgres.py` to exercise up, down, up and the full backend
+suite on a randomly named Compose project. It removes its own test volume.
+Without Docker, run `python -m pytest tests -q` with DATABASE_URL unset.
+
+Stop the development container while preserving its volume with
+
+```powershell
+docker compose --env-file .env.db -p parashara-local stop
+```

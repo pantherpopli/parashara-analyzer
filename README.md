@@ -23,8 +23,8 @@ findings, traditional remedies, and AI explanations must remain distinct.
 ## Current stack
 
 - Frontend: Flutter / Dart
-- Backend: Python / FastAPI (M3 health API skeleton)
-- Database: PostgreSQL (not configured)
+- Backend: Python / FastAPI (PDF import and verification)
+- Database: PostgreSQL 17 (schema and startup checks)
 - Authentication: Supabase (not configured)
 - Documentation: Obsidian second brain + this repository
 
@@ -37,26 +37,9 @@ findings, traditional remedies, and AI explanations must remain distinct.
 
 ## Current milestone
 
-M3 is verified complete.
-
-Backend verification:
-- 6 backend tests passed
-- `/api/v1/health` implemented
-- Typed error handling implemented
-
-Flutter verification:
-- `flutter analyze` — no issues found
-- `flutter test` — 7 tests passed
-
-Completed earlier:
-
-- **M1 — Flutter application shell** (approved)
-- **M2 — Environment and repository alignment** (approved)
-- **M3 - FastAPI skeleton implemented and verified.** (approved)
-
-Next:
-
-- **M4 — Document import and verification** (not started)
+M5B is complete. The Windows and Android import and verification workflow
+still uses in-memory records. M5C will persist document metadata, pages and
+candidates. See [project status](docs/PROJECT_STATUS.md) for test results.
 
 Backend setup: see [`backend/README.md`](backend/README.md).
 

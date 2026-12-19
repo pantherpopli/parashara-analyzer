@@ -58,3 +58,9 @@ To repeat, decode the mixed fixture in `integration_test/support/live_document_w
 
 - [x] Document the [PostgreSQL schema and transaction design](architecture/M5A_POSTGRESQL.md).
 - [ ] M5B is next. Configure PostgreSQL and validate reversible migrations on a disposable database. The current backend still loses records at shutdown.
+
+## M5B — 2026-12-20
+
+- [x] Start local PostgreSQL 17 on loopback with isolated migration and runtime roles. Apply schema 001 and validate API startup permissions.
+- [x] Run the backend suite on a disposable Compose database. 56 passed with one existing Starlette deprecation warning. Verified up/down/up, rollback refusal on populated tables, byte preservation, cross-document constraints, request uniqueness and denied writes outside the runtime grants.
+- [ ] M5C will persist uploads, pages and candidates. The API still uses volatile storage. See [local setup](../backend/README.md#local-postgresql-17-m5b).
