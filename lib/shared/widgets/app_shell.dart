@@ -8,6 +8,19 @@ import '../../core/responsive/responsive_builder.dart';
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
+  static void openVerification(BuildContext context) =>
+      _open(context, AppDestination.verification);
+
+  static void openImport(BuildContext context) =>
+      _open(context, AppDestination.importReport);
+
+  static void _open(BuildContext context, AppDestination destination) {
+    final index = AppRouter.destinations.indexWhere(
+      (item) => item.destination == destination,
+    );
+    context.findAncestorStateOfType<_AppShellState>()?._select(index);
+  }
+
   @override
   State<AppShell> createState() => _AppShellState();
 }

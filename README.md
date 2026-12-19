@@ -23,7 +23,7 @@ findings, traditional remedies, and AI explanations must remain distinct.
 ## Current stack
 
 - Frontend: Flutter / Dart
-- Backend: Python / FastAPI (directory reserved; no application code yet)
+- Backend: Python / FastAPI (M3 health API skeleton)
 - Database: PostgreSQL (not configured)
 - Authentication: Supabase (not configured)
 - Documentation: Obsidian second brain + this repository
@@ -37,15 +37,28 @@ findings, traditional remedies, and AI explanations must remain distinct.
 
 ## Current milestone
 
-**M2 — Environment and repository alignment**
+M3 is verified complete.
+
+Backend verification:
+- 6 backend tests passed
+- `/api/v1/health` implemented
+- Typed error handling implemented
+
+Flutter verification:
+- `flutter analyze` — no issues found
+- `flutter test` — 7 tests passed
 
 Completed earlier:
 
 - **M1 — Flutter application shell** (approved)
+- **M2 — Environment and repository alignment** (approved)
+- **M3 - FastAPI skeleton implemented and verified.** (approved)
 
 Next:
 
-- **M3 — FastAPI backend skeleton** (not started)
+- **M4 — Document import and verification** (not started)
+
+Backend setup: see [`backend/README.md`](backend/README.md).
 
 ## Astrology calculations
 
@@ -70,6 +83,11 @@ flutter run -d windows
 
 Copy `.env.example` to `.env` for local placeholders. Do not commit `.env`,
 credentials, or private Kundali reports.
+
+## Local setup (backend)
+
+See [`backend/README.md`](backend/README.md) for virtualenv, pytest, and
+uvicorn commands. The health endpoint is `GET /api/v1/health`.
 
 ## Security
 

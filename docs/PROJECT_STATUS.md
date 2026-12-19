@@ -1,0 +1,55 @@
+# Parashara Analyzer project status
+
+## M4 Batch 4A
+
+Checks run on 2026-12-19 with Flutter 3.47.1 and Dart 3.13.1.
+
+- [x] Review repository instructions, Flutter source, backend API schemas and routes, and Git worktree.
+- [x] Confirm approved dependency resolution with `flutter pub get --offline`. Exit code 0. The lockfile resolves `file_selector 1.1.0`, `http 1.6.0`, `uuid 4.5.3`, and Flutter SDK `integration_test 0.0.0`.
+- [x] Review backend origin validation in `lib/core/config/backend_config.dart`. Debug HTTP is limited to localhost, loopback, and the Android emulator host alias. HTTPS is accepted.
+- [x] Review immutable API models in `lib/features/ingest/ingest_models.dart` against the Python schemas for PDF metadata, extracted pages, candidates, verification, verified values, health, and errors.
+- [x] Review the injected client in `lib/features/ingest/documents_api.dart`. It streams multipart PDFs, validates size before opening the stream, preserves caller-supplied verification request IDs, and rejects redirects.
+- [x] Run `flutter analyze --no-pub`. Exit code 0, no issues found.
+- [x] Run `flutter test --no-pub`. Exit code 0, 42 tests passed.
+- [x] Verify Windows debug compilation. CMake/Ninja with MSVC built the x64 runner and `file_selector_windows_plugin.dll` after changing the warning-disable flag to `/wd4100` in the temporary generated Ninja file. The standard Flutter/MSBuild run exited 1 with `FileTracker` `E_ACCESSDENIED`.
+- [x] Verify the Android debug build. The approved network-enabled `flutter build apk --debug --no-pub` exited 0 and produced `build/app/outputs/flutter-apk/app-debug.apk` in 11.4 seconds. The build used workspace-local Gradle and Android debug signing directories, with Kotlin incremental compilation disabled for the build check.
+- [x] Run `git diff --check` and inspect the index. No whitespace errors or staged changes were reported.
+
+The checks used a writable temporary copy of the installed Flutter SDK and the existing Pub cache. The Android picker plugin declares minSdk 24, which matches the Flutter SDK default inherited by the app. Verification covered native builds. Live-device testing remains pending.
+
+## M4 Batch 4B
+
+- [x] Wire the approved native PDF picker and screen-owned controls to the existing document API through an app-owned controller.
+- [x] Show transfer progress, extraction wait, upload errors, document metadata, exact extracted page text, and the no-text state.
+- [x] Keep the current document across Import Report and Verification navigation. Retry a failed page read by document ID and keep the previous document visible if a replacement upload fails.
+- [x] Run `flutter analyze --no-pub`. Exit code 0, no issues found.
+- [x] Run `flutter test --no-pub`. Exit code 0, 47 tests passed. Workflow tests used synthetic data and injected picker and transport doubles.
+
+Use `--dart-define=BACKEND_BASE_URL=http://127.0.0.1:8000` for a local Windows debug session or a physical Android debug session with `adb reverse`. Use `http://10.0.2.2:8000` for the Android emulator. Batch 4B verification covered Flutter widget and controller behavior. Native picker and live-backend checks remain pending.
+
+## M4 Batch 4C
+
+- [x] Load page-linked candidates and verified text in the Verification screen. Offer decision history on demand and show candidate and verified panes side by side when space permits.
+- [x] Submit accept, reject, and correct decisions with the candidate version and a UUIDv4 request ID. Keep exact source text and edited text.
+- [x] Keep an ambiguous submission in memory for exact retry. Refresh after stale decisions, retain editable input, and require a new confirmation. Keep the current document while a decision is unresolved.
+- [x] Run `flutter analyze --no-pub`. Exit code 0, no issues found.
+- [x] Run `flutter test --no-pub`. Exit code 0, 53 tests passed. Verification tests used a synthetic document and an injected HTTP client.
+
+## M4 Batch 4D
+
+- [x] Run `flutter analyze --no-pub`. No issues found.
+- [x] Run `flutter test --no-pub`. 53 tests passed.
+- [x] Run `python -B -m pytest backend/tests/ -q -p no:cacheprovider` with the backend virtual environment. 53 passed, 1 existing Starlette/AnyIO `BlockingPortal` deprecation warning.
+- [x] Run the live synthetic workflow against single-worker FastAPI on Windows, an Android x64 emulator, and a Lenovo TB-8504X tablet running Android API 28. One integration test passed on each target. It covered mixed and blank PDFs, page provenance, a dropped HTTP 201 decision response, exact HTTP 200 replay, one stored decision, and phone, tablet, and desktop layout widths.
+- [x] Open the native Android system PDF chooser on the emulator and the USB-connected tablet. Import Report uploaded the selected synthetic PDF and displayed extracted text on both. The tablet showed both text pages and the intervening blank page.
+
+The Windows native integration run used the cached engine revision explicitly after the first attempt stopped at SDK bootstrap. The automated tests inject a synthetic file selection. The Android picker checks exercise the real system chooser separately. The tablet used USB reverse forwarding, and the emulator used `10.0.2.2`.
+
+With the backend running locally on port 8000, repeat the Windows host test with `flutter test --dart-define=BACKEND_BASE_URL=http://127.0.0.1:8000 tool/batch4d/host_workflow_test.dart`. Run the native suite with `flutter test -d <device> --dart-define=BACKEND_BASE_URL=<origin> integration_test/document_workflow_test.dart`.
+
+## M4 closeout
+
+- [x] Windows native chooser passed with a synthetic three-page PDF, a local FastAPI server, and the live verification workflow. The test selected the real file via Windows dialog controls and verified page order, the blank middle page, candidates on pages 1 and 3, and exact decision replay. The second, all-blank fixture still uses the injected picker.
+- [x] 53 Flutter and 53 backend tests passed. The existing backend deprecation warning remains.
+
+To repeat, decode the mixed fixture in `integration_test/support/live_document_workflow.dart` as `synthetic-mixed.pdf`. Add `--dart-define=TEST_NATIVE_PICKER=true` to the native suite command above with device `windows` and select that file when prompted. Use synthetic data only.

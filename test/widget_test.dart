@@ -54,7 +54,7 @@ void main() {
     await tester.pumpWidget(const ParasharaAnalyzerApp());
     await _openDestination(tester, AppStrings.importReport);
 
-    expect(find.text(AppStrings.ingestionNotImplemented), findsOneWidget);
+    expect(find.text('Choose PDF'), findsOneWidget);
     expect(find.textContaining('Sun'), findsNothing);
     expect(find.textContaining('Moon'), findsNothing);
   });
