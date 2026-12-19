@@ -5,6 +5,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Res
 from pydantic import ValidationError
 
 from app.core.errors import AppError
+from app.schemas.source_fields import FieldReview, KundaliSource
 from app.db.document_store import DocumentStore
 from app.schemas.document_verification import (
     MAX_CORRECTED_BYTES,
@@ -158,3 +159,17 @@ async def get_verified(document_id: DocumentId, store: Store, response: Response
         )
     response.headers["Cache-Control"] = "no-store"
     return VerifiedText(document_id=document_id, verified=tuple(verified))
+
+
+@router.get("/{document_id}/fields")
+async def read_fields(document_id: DocumentId, store: Store, response: Response) -> KundaliSource:
+    response.headers["Cache-Control"] = "no-store"
+    return await store.source_fields(str(document_id))
+
+
+@router.put("/{document_id}/fields")
+async def confirm_fields(
+    document_id: DocumentId, store: Store, response: Response, review: FieldReview
+) -> KundaliSource:
+    response.headers["Cache-Control"] = "no-store"
+    return await store.source_fields(str(document_id), review)

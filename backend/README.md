@@ -114,15 +114,15 @@ from requirements.txt. From the backend directory in PowerShell run
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --env-file .env.runtime --host 127.0.0.1
 ```
 
-The first command starts Compose project `parashara-local`, applies migration
-001 and checks access. Repeat it after stopping Docker. The database listens
+The first command starts Compose project `parashara-local`, applies migrations
+001 and 002 and checks access. Repeat it after stopping Docker. The database listens
 on 127.0.0.1 port 55432. Keep the generated, Git-ignored .env.db and
 .env.runtime private. The first holds local bootstrap passwords and must stay
 paired with the volume. Only the second belongs in the API process. Existing
 environment variables take precedence over Uvicorn's env file.
 
 With DATABASE_URL unset, the default backend runs without PostgreSQL.
-Setting it requires a working pa_runtime connection and schema version 1 at
+Setting it requires a working pa_runtime connection and schema version 2 at
 startup. A blank value fails. A storage failure returns an error without
 switching to memory. Earlier memory-only sessions are not migrated.
 
@@ -140,3 +140,23 @@ Stop the development container while preserving its volume with
 ```powershell
 docker compose --env-file .env.db -p parashara-local stop
 ```
+
+## Kundali field review
+
+After updating an earlier local database, run local_db.py again before
+starting the API. Migration 002 adds append-only field review revisions.
+
+GET /api/v1/documents/{document_id}/fields returns the latest active fields.
+PUT on the same path confirms a complete replacement sheet. Send the current
+revision and an array named selections. Each entry specifies field, row,
+candidate_id, decision_id, start and end. Offsets count Unicode code points
+in the accepted or corrected value and exclude the end. The API resolves
+the text from the verified decision. Only the references are stored.
+
+Each row can hold one selection per field. The limits are 512 selections
+per report, 1024 characters per selection and row numbers 1 through 999.
+An empty selection list clears the active sheet. Older revisions remain.
+Superseding a decision hides its fields. Re-select them after review.
+A stale revision or invalid source returns 409. Reload before retrying.
+Field mapping records the reviewer's interpretation without independently
+checking or calculating astrological values.

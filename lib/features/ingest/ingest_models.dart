@@ -379,3 +379,28 @@ Object? _freezeJson(Object? value) => switch (value) {
   List<Object?>() => List<Object?>.unmodifiable(value.map(_freezeJson)),
   _ => value,
 };
+
+final class FieldSheet {
+  FieldSheet.fromJson(JsonObject json)
+    : documentId = _uuid(json, 'document_id', 4),
+      revision = _integer(json, 'revision', 0),
+      fields = _list(json, 'fields', MappedField.fromJson);
+  final String documentId;
+  final int revision;
+  final List<MappedField> fields;
+}
+
+final class MappedField {
+  MappedField.fromJson(JsonObject json)
+    : selection = Map.unmodifiable(_read<JsonObject>(json, 'selection')),
+      value = _read<String>(json, 'value'),
+      page = _integer(json, 'page', 1) {
+    _integer(selection, 'row', 1);
+    _read<String>(selection, 'field');
+    _uuid(selection, 'decision_id', 4);
+    _uuid(selection, 'candidate_id', 5);
+  }
+  final JsonObject selection;
+  final int page;
+  final String value;
+}

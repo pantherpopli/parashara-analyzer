@@ -2,7 +2,7 @@ import os
 
 import psycopg
 
-TABLES = ("documents", "pages", "candidates", "decisions")
+TABLES = ("documents", "pages", "candidates", "decisions", "field_reviews")
 
 
 def check_database() -> None:
@@ -18,7 +18,7 @@ def check_database() -> None:
             if db.execute(
                 "SELECT current_user, version, current_setting('server_encoding') "
                 "FROM ingest.schema_version"
-            ).fetchall() != [("pa_runtime", 1, "UTF8")]:
+            ).fetchall() != [("pa_runtime", 2, "UTF8")]:
                 raise ValueError
             for table in TABLES:
                 permissions = db.execute(

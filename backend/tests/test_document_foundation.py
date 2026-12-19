@@ -51,6 +51,7 @@ def test_document_routes_use_canonical_paths(client) -> None:
         "/api/v1/documents/parse/{document_id}": {"post"},
         "/api/v1/documents/{document_id}/candidates": {"get"},
         "/api/v1/documents/{document_id}/verify": {"post"},
+        "/api/v1/documents/{document_id}/fields": {"get", "put"},
         "/api/v1/documents/{document_id}/verified": {"get"},
     }
     assert {(route.path, method) for route in app.routes for method in route.methods}.isdisjoint({

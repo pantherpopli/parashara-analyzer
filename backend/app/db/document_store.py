@@ -6,6 +6,8 @@ from uuid import UUID, uuid4
 
 from app.core.errors import AppError
 from app.schemas.document_verification import Candidate, VerificationDecision, VerificationSubmission
+from app.schemas.source_fields import FieldReview, KundaliSource
+from app.schemas.document_verification import VerifiedText, VerifiedValue
 from app.schemas.pdf_documents import ExtractionStatus
 
 MAX_DECISIONS = 1_000
@@ -21,6 +23,7 @@ class DocumentRecord:
         default_factory=dict
     )
     correction_history_bytes: int = 0
+    fields: FieldReview = field(default_factory=lambda: FieldReview(revision=0, selections=()))
 
 
 class DocumentStore:
@@ -117,6 +120,43 @@ class DocumentStore:
         record.requests[submission.request_id] = (submission, decision)
         record.correction_history_bytes = new_total
         return decision, True
+
+    async def source_fields(self, document_id: str, change: FieldReview | None = None):
+        return self.resolve_fields(document_id, self._review_record(document_id), change)
+
+    @staticmethod
+    def resolve_fields(document_id, record, change):
+        current = record.fields
+        if change and current.revision != change.revision:
+            raise AppError("field_conflict", "Reload the latest fields", 409)
+        values = []
+        for key, history in record.history.items():
+            latest = history[-1]
+            if latest.decision == "rejected":
+                continue
+            candidate = record.candidates[key]
+            values.append(VerifiedValue(
+                candidate_id=key, source_document_id=document_id,
+                source_page_number=candidate.source_page_number,
+                decision_id=latest.decision_id, version=latest.version,
+                status=latest.decision, value=latest.corrected_value or candidate.raw_value,
+            ))
+        verified = VerifiedText(document_id=document_id, verified=tuple(values))
+        active = {v.decision_id for v in values}
+        selections = change.selections if change else tuple(
+            s for s in current.selections if s.decision_id in active
+        )
+        if len({(s.row, s.field) for s in selections}) != len(selections):
+            raise AppError("duplicate_field", "Choose a different row for repeated fields", 422)
+        if any(s.end - s.start > 1024 for s in selections):
+            raise AppError("field_length", "Select at most 1024 characters per field", 422)
+        try:
+            result = KundaliSource.from_verified(verified, selections)
+        except ValueError:
+            raise AppError("invalid_source", "Refresh verified text and select again", 409) from None
+        if change:
+            record.fields = FieldReview(revision=current.revision + 1, selections=selections)
+        return result.model_copy(update={"revision": record.fields.revision})
 
     async def close(self) -> None:
         self._documents.clear()

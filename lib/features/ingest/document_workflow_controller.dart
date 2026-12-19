@@ -139,6 +139,13 @@ final class DocumentWorkflowController extends ChangeNotifier {
 
   Future<List<DocumentSummary>> library(int offset) => _api!.listDocuments(offset);
 
+  Future<FieldSheet> fields(String id, [JsonObject? change]) {
+    if (id != _document?.documentId || documentLocked || _operation != null) {
+      throw const ApiResponseFailure();
+    }
+    return _api!.fields(id, change);
+  }
+
   Future<void> reopen(DocumentSummary summary) async {
     final api = _api;
     if (api == null || documentLocked || _operation != null) return;

@@ -16,6 +16,7 @@ class FieldSelection(BaseModel):
     """Human-selected half-open Python character offsets in a reviewed value."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    row: int = Field(default=1, ge=1, le=999, strict=True)
     field: FieldName
     candidate_id: UUID5
     decision_id: UUID4
@@ -35,6 +36,7 @@ class SourceField(BaseModel):
 class KundaliSource(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     document_id: UUID4
+    revision: int = 0
     fields: tuple[SourceField, ...]
 
     @classmethod
@@ -56,3 +58,9 @@ class KundaliSource(BaseModel):
                 review=row.status, value=value,
             ))
         return cls(document_id=snapshot.document_id, fields=tuple(fields))
+
+
+class FieldReview(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    revision: int = Field(ge=0, strict=True)
+    selections: tuple[FieldSelection, ...] = Field(max_length=512)

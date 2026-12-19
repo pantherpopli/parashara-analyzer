@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'package:parashara_analyzer/features/ingest/source_field_editor.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -123,6 +126,69 @@ Future<DocumentWorkflowController> setup(
 }
 
 void main() {
+  testWidgets('review and save a Unicode source span without sending text', (
+    tester,
+  ) async {
+    final server = ReviewServer()
+      ..value = 'A\u{1F30D} Moon'
+      ..status = 'corrected'
+      ..version = 1;
+    var saved = false;
+    final controller = workflow(
+      MockClient((request) async {
+        if (!request.url.path.endsWith('/fields')) return server.send(request);
+        if (request.method == 'PUT') {
+          final data = jsonDecode(request.body);
+          expect(data['revision'], 0);
+          expect(data['selections'].single, {
+            'row': 1,
+            'field': 'planet',
+            'candidate_id': candidateId,
+            'decision_id': decisionId,
+            'start': 3,
+            'end': 7,
+          });
+          saved = true;
+        }
+        return response({
+          'document_id': id,
+          'revision': saved ? 1 : 0,
+          'fields': [],
+        });
+      }),
+      () async => sample,
+    );
+    await controller.pick();
+    await controller.upload();
+    await controller.loadReview();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SourceFieldEditor(
+          workflow: controller,
+          source: controller.verified!.verified.single,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Field').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Planet').last);
+    await tester.pumpAndSettle();
+    final text = tester.widget<SelectableText>(find.byType(SelectableText));
+    text.onSelectionChanged!(
+      const TextSelection(baseOffset: 4, extentOffset: 8),
+      SelectionChangedCause.drag,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Review selection'));
+    await tester.tap(find.text('Review selection'));
+    await tester.pumpAndSettle();
+    expect(saved, isFalse);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(saved, isTrue);
+  });
+
   test(
     'lost response retries the identical command and refreshes projection',
     () async {

@@ -182,11 +182,33 @@ void registerLiveWorkflowTest() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() async {
       final documents = await workflow.library(0);
-      await workflow.reopen(documents.singleWhere((d) => d.documentId == mixedId));
+      await workflow.reopen(
+        documents.singleWhere((d) => d.documentId == mixedId),
+      );
       await workflow.loadReview(includeHistory: true);
       expect(workflow.text!.pages[1].text, isEmpty);
-      expect(workflow.verified!.verified.single.value, '  Reviewed synthetic text\n');
+      expect(
+        workflow.verified!.verified.single.value,
+        '  Reviewed synthetic text\n',
+      );
       expect(workflow.candidates!.candidates.first.history, hasLength(1));
+      final reviewed = workflow.verified!.verified.single;
+      final sheet = await workflow.fields(mixedId);
+      final saved = await workflow.fields(mixedId, {
+        'revision': sheet.revision,
+        'selections': [
+          {
+            'row': 1,
+            'field': 'chart',
+            'candidate_id': reviewed.candidateId,
+            'decision_id': reviewed.decisionId,
+            'start': 2,
+            'end': 10,
+          },
+        ],
+      });
+      expect(saved.fields.single.value, 'Reviewed');
+      expect((await workflow.fields(mixedId)).revision, 1);
     });
   });
 }

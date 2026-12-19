@@ -64,7 +64,7 @@ def main():
         subprocess.run([sys.executable, "migrate.py", "up"], env=env, cwd=root, check=True)
         subprocess.run(
             [sys.executable, "-B", "-m", "pytest", "tests/test_database.py", "tests/test_persistence.py",
-             "tests/test_document_verification.py", "-q", "-p", "no:cacheprovider"],
+             "tests/test_document_verification.py", "tests/test_source_fields.py", "-q", "-p", "no:cacheprovider"],
             env=env, cwd=root, check=True,
         )
         if "--flutter" in sys.argv:

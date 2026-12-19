@@ -40,7 +40,9 @@ findings, traditional remedies, and AI explanations must remain distinct.
 M5 is complete. Choose Document library on Import Report to reopen a
 report. Start the API with `--env-file .env.runtime` after local database
 setup to retain reports across restarts. Without DATABASE_URL, records are
-temporary. M6 source-field modelling has begun. See [project status](docs/PROJECT_STATUS.md) for test results.
+temporary. In Verification, accept or correct a page, then open Kundali fields
+under Verified text. Highlight the source text, choose a field and row,
+review the selection and save. Use a new row for each planet or Dasha period. See [project status](docs/PROJECT_STATUS.md) for test results.
 
 Backend setup: see [`backend/README.md`](backend/README.md).
 

@@ -3,6 +3,8 @@ from uuid import UUID
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from app.schemas.source_fields import FieldReview
 from starlette.concurrency import run_in_threadpool
 
 from app.core.errors import AppError
@@ -150,3 +152,22 @@ class PostgresStore(DocumentStore):
                 )
             return d, created
         return await run_in_threadpool(self._transaction, write)
+
+    async def source_fields(self, document_id, change=None):
+        def resolve(db):
+            db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (document_id,))
+            record = self._review(db, UUID(document_id))
+            row = db.execute(
+                "SELECT revision,selections FROM ingest.field_reviews WHERE document_id=%s "
+                "ORDER BY revision DESC LIMIT 1", (document_id,),
+            ).fetchone()
+            if row:
+                record.fields = FieldReview.model_validate(row)
+            result = self.resolve_fields(document_id, record, change)
+            if change:
+                db.execute(
+                    "INSERT INTO ingest.field_reviews (document_id,revision,selections) VALUES (%s,%s,%s)",
+                    (document_id, result.revision, Jsonb(change.model_dump(mode="json")["selections"])),
+                )
+            return result
+        return await run_in_threadpool(self._transaction, resolve)

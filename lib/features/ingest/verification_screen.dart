@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/app_shell.dart';
 import 'document_workflow_controller.dart';
 import 'ingest_models.dart';
+import 'source_field_editor.dart';
 
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({super.key});
@@ -264,6 +265,15 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 'Page ${value.sourcePageNumber} · ${value.status == VerifiedStatus.accepted ? 'Accepted' : 'Corrected'}',
               ),
               SelectableText(value.value),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.assignment_outlined),
+                label: const Text('Kundali fields'),
+                onPressed: workflow.documentLocked || workflow.reviewLoading
+                    ? null
+                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => SourceFieldEditor(workflow: workflow, source: value),
+                      )),
+              ),
             ],
           ),
         );

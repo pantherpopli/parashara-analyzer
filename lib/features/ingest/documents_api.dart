@@ -107,10 +107,28 @@ final class DocumentsApi {
       _decode(await _request('GET', ['health']), {200}, BackendHealth.fromJson);
 
   Future<List<DocumentSummary>> listDocuments(int offset) async => _decode(
-    await _request('GET', ['documents'], query: {'offset': '$offset', 'limit': '21'}),
+    await _request(
+      'GET',
+      ['documents'],
+      query: {'offset': '$offset', 'limit': '21'},
+    ),
     {200},
     decodeLibrary,
   );
+
+  Future<FieldSheet> fields(String id, [JsonObject? change]) async {
+    final result = _decode(
+      await _request(
+        change == null ? 'GET' : 'PUT',
+        _documentPath(id, 'fields'),
+        body: change,
+      ),
+      {200},
+      FieldSheet.fromJson,
+    );
+    if (result.documentId != id) throw const ApiResponseFailure();
+    return result;
+  }
 
   Future<DocumentSummary> getDocument(String id) async => _decode(
     await _request('GET', _documentPath(id)),
