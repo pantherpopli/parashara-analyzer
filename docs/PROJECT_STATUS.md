@@ -53,3 +53,8 @@ With the backend running locally on port 8000, repeat the Windows host test with
 - [x] 53 Flutter and 53 backend tests passed. The existing backend deprecation warning remains.
 
 To repeat, decode the mixed fixture in `integration_test/support/live_document_workflow.dart` as `synthetic-mixed.pdf`. Add `--dart-define=TEST_NATIVE_PICKER=true` to the native suite command above with device `windows` and select that file when prompted. Use synthetic data only.
+
+## M5A
+
+- [x] Document the [PostgreSQL schema and transaction design](architecture/M5A_POSTGRESQL.md).
+- [ ] M5B is next. Configure PostgreSQL and validate reversible migrations on a disposable database. The current backend still loses records at shutdown.
