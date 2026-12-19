@@ -59,8 +59,17 @@ To repeat, decode the mixed fixture in `integration_test/support/live_document_w
 - [x] Document the [PostgreSQL schema and transaction design](architecture/M5A_POSTGRESQL.md).
 - [ ] M5B is next. Configure PostgreSQL and validate reversible migrations on a disposable database. The current backend still loses records at shutdown.
 
-## M5B — 2026-12-20
+## M5B - 2026-12-20
 
 - [x] Start local PostgreSQL 17 on loopback with isolated migration and runtime roles. Apply schema 001 and validate API startup permissions.
 - [x] Run the backend suite on a disposable Compose database. 56 passed with one existing Starlette deprecation warning. Verified up/down/up, rollback refusal on populated tables, byte preservation, cross-document constraints, request uniqueness and denied writes outside the runtime grants.
-- [ ] M5C will persist uploads, pages and candidates. The API still uses volatile storage. See [local setup](../backend/README.md#local-postgresql-17-m5b).
+- [x] M5C added PostgreSQL storage for uploads, pages and candidates. See [local setup](../backend/README.md#local-postgresql-17-m5b).
+
+## M5C through M5E and M6 start
+
+- [x] Persist uploads atomically including blank pages and source-linked candidates. Discard original PDF bytes.
+- [x] Persist decisions and exact retries across API restarts. Serialize concurrent decisions per document.
+- [x] Add the paginated Document library to Import Report. Reopen pages and review history without another upload. Configure DATABASE_URL for persistence.
+- [x] Verify 57 default backend tests (3 PostgreSQL tests skipped), 30 checks in the separate PostgreSQL run, 54 Flutter tests, clean Flutter analysis and a live Flutter host workflow against disposable PostgreSQL. The backend deprecation warning remains. Android hardware was not retested for this change.
+- [x] Start M6 with backend/app/schemas/source_fields.py. Project exact spans from accepted or corrected values with document, page, candidate, decision and version references. Offsets are Unicode code points, end exclusive.
+- [ ] Next for M6, design grouping for repeated chart and Dasha rows, add field selection and review UI, and persist selections with stale-decision checks. No astrology values are inferred.

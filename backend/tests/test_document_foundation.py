@@ -43,6 +43,7 @@ def test_document_routes_use_canonical_paths(client) -> None:
         for path, methods in paths.items()
         if path.startswith("/api/v1/documents")
     } == {
+        "/api/v1/documents": {"get"},
         "/api/v1/documents/upload": {"post"},
         "/api/v1/documents/{document_id}": {"get"},
         "/api/v1/documents/{document_id}/text": {"get"},
@@ -63,3 +64,10 @@ def test_document_routes_use_canonical_paths(client) -> None:
         ("/api/v1/documents/ingest-file", "POST"),
         ("/api/v1/documents/document-status/{document_id}", "GET"),
     })
+
+
+def test_library_limits_and_empty_state(client):
+    path = "/api/v1/documents"
+    assert client.get(path).json() == {"documents": []}
+    for params in ({"offset": -1}, {"limit": 0}, {"limit": 51}):
+        assert client.get(path, params=params).status_code == 422

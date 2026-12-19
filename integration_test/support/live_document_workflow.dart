@@ -163,6 +163,7 @@ void registerLiveWorkflowTest() {
     }
     expect(workflow.document!.pageCount, 3);
 
+    final mixedId = workflow.document!.documentId;
     fixture = _blankPdf;
     await tester.runAsync(() async {
       await workflow.pick();
@@ -179,5 +180,13 @@ void registerLiveWorkflowTest() {
       findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() async {
+      final documents = await workflow.library(0);
+      await workflow.reopen(documents.singleWhere((d) => d.documentId == mixedId));
+      await workflow.loadReview(includeHistory: true);
+      expect(workflow.text!.pages[1].text, isEmpty);
+      expect(workflow.verified!.verified.single.value, '  Reviewed synthetic text\n');
+      expect(workflow.candidates!.candidates.first.history, hasLength(1));
+    });
   });
 }

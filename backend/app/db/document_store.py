@@ -29,6 +29,11 @@ class DocumentStore:
     def __init__(self) -> None:
         self._documents: dict[str, DocumentRecord] = {}
 
+    async def list_documents(self, offset: int, limit: int):
+        summaries = [r.source["summary"] for r in self._documents.values() if "summary" in r.source]
+        summaries.sort(key=lambda s: (s.source.uploaded_at, s.document_id), reverse=True)
+        return summaries[offset:offset + limit]
+
     async def get_document(self, document_id: str) -> dict[str, Any] | None:
         record = self._documents.get(document_id)
         return deepcopy(record.source) if record is not None else None
@@ -62,6 +67,10 @@ class DocumentStore:
     ) -> tuple[VerificationDecision, bool]:
         # Keep checks and publication free of await points on the lifespan's event loop.
         record = self._review_record(document_id)
+        return self.apply_decision(record, submission)
+
+    @staticmethod
+    def apply_decision(record: DocumentRecord, submission: VerificationSubmission):
         previous = record.requests.get(submission.request_id)
         if previous is not None:
             if previous[0] != submission:

@@ -137,6 +137,26 @@ final class DocumentWorkflowController extends ChangeNotifier {
     }
   }
 
+  Future<List<DocumentSummary>> library(int offset) => _api!.listDocuments(offset);
+
+  Future<void> reopen(DocumentSummary summary) async {
+    final api = _api;
+    if (api == null || documentLocked || _operation != null) return;
+    await _run(ImportOperation.loadingPages, () async {
+      final text = await api.getText(summary.documentId);
+      if (text.documentId != summary.documentId ||
+          text.status != summary.status ||
+          text.pages.length != summary.pageCount) {
+        throw const ApiResponseFailure();
+      }
+      _resetReview();
+      _selected = null;
+      _uploadUncertain = false;
+      _document = summary;
+      _text = text;
+    });
+  }
+
   Future<void> loadPages() async {
     final api = _api;
     final summary = _document;

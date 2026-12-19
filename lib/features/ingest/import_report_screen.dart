@@ -74,6 +74,22 @@ class ImportReportScreen extends StatelessWidget {
                         workflow.uploadUncertain ? 'Upload again' : 'Upload',
                       ),
                     ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.folder_open),
+                      label: const Text('Document library'),
+                      onPressed:
+                          busy || origin == null || workflow.documentLocked
+                          ? null
+                          : () async {
+                              final item = await showDialog<DocumentSummary>(
+                                context: context,
+                                builder: (_) => _Library(workflow),
+                              );
+                              if (context.mounted && item != null) {
+                                await workflow.reopen(item);
+                              }
+                            },
+                    ),
                     TextButton(
                       onPressed: busy || origin == null
                           ? null
@@ -183,5 +199,97 @@ class _StatusMessage extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Semantics(liveRegion: true, child: Text(message)),
+  );
+}
+
+class _Library extends StatefulWidget {
+  const _Library(this.workflow);
+  final DocumentWorkflowController workflow;
+
+  @override
+  State<_Library> createState() => _LibraryState();
+}
+
+class _LibraryState extends State<_Library> {
+  int offset = 0;
+  late Future<List<DocumentSummary>> page = widget.workflow.library(offset);
+
+  void load(int start) => setState(() {
+    offset = start;
+    page = widget.workflow.library(start);
+  });
+
+  @override
+  Widget build(BuildContext context) => Dialog(
+    insetPadding: const EdgeInsets.all(16),
+    child: SizedBox(
+      width: 560,
+      height: 520,
+      child: FutureBuilder<List<DocumentSummary>>(
+        future: page,
+        builder: (context, snapshot) {
+          final ready = snapshot.connectionState == ConnectionState.done;
+          final rows = snapshot.data ?? const <DocumentSummary>[];
+          return Column(
+            children: [
+              ListTile(
+                title: const Text('Document library'),
+                trailing: CloseButton(onPressed: () => Navigator.pop(context)),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: !ready
+                    ? const Center(child: CircularProgressIndicator())
+                    : snapshot.hasError
+                    ? Center(
+                        child: TextButton(
+                          onPressed: () => load(offset),
+                          child: const Text('Could not load documents. Retry'),
+                        ),
+                      )
+                    : rows.isEmpty
+                    ? const Center(child: Text('No documents found.'))
+                    : ListView(
+                        key: ValueKey(offset),
+                        children: [
+                          for (final item in rows.take(20))
+                            ListTile(
+                              title: Text(
+                                item.source.originalFilename,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                '${item.source.uploadedAt.toLocal().toString().split(".").first} ? ${item.pageCount} pages',
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.pop(context, item),
+                            ),
+                        ],
+                      ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  TextButton(
+                    onPressed: ready && offset > 0
+                        ? () => load(offset - 20)
+                        : null,
+                    child: const Text('Previous'),
+                  ),
+                  Text('Page ${offset ~/ 20 + 1}'),
+                  TextButton(
+                    onPressed: ready && rows.length > 20
+                        ? () => load(offset + 20)
+                        : null,
+                    child: const Text('Next'),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    ),
   );
 }

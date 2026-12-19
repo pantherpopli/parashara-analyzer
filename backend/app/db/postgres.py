@@ -6,7 +6,7 @@ TABLES = ("documents", "pages", "candidates", "decisions")
 
 
 def check_database() -> None:
-    """Validate optional M5B connectivity. Document storage remains volatile."""
+    """Validate runtime permissions before selecting persistent storage."""
     url = os.getenv("DATABASE_URL")
     if url is None:
         return

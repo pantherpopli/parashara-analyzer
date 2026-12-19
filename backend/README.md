@@ -6,9 +6,13 @@ The M3 health and error contracts are available. Existing M4 document routes
 use the `/api/v1/documents` prefix. The extract and parse stubs return a
 structured 404 for unknown IDs and a structured 501 for known records.
 
-FastAPI creates one in-memory document store per application lifespan and
-clears it on shutdown. The state is process-local and is not shared across
-multiple Uvicorn workers.
+With DATABASE_URL configured, FastAPI persists document metadata, extracted
+pages, candidates and verification history in PostgreSQL. Without it each
+worker uses a separate in-memory store which clears at shutdown.
+
+Use `GET /api/v1/documents?offset=0&limit=20` for newest-first summaries
+under the documents key. The maximum limit is 50. The library has no user
+isolation or authentication. Keep it on loopback with synthetic documents.
 
 Upload a PDF as the single multipart file field `file` at
 `POST /api/v1/documents/upload`. A successful upload returns HTTP 201,
@@ -24,9 +28,8 @@ The PDF limit is 50 MiB. The streamed multipart body limit is 50 MiB plus
 64 KiB. Encrypted, malformed, and zero-page PDFs are rejected. Extraction
 runs one operation at a time per process and retains up to 500 pages and
 8 MiB of UTF-8 text per document. These development limits do not guarantee
-CPU or memory isolation during parsing. PDF bytes are temporary. Records
-and extracted text stay in memory until shutdown, with no aggregate memory
-cap or expiry. Use synthetic inputs and keep the development backend on
+CPU or memory isolation during parsing. PDF bytes are temporary. Records have
+no automatic expiry or aggregate storage cap. Use synthetic inputs and keep the development backend on
 loopback. Public uploads are outside this development setup.
 
 ## Human verification
@@ -56,8 +59,8 @@ reject decisions use no correction bytes. New decisions that exceed their
 applicable history limit return HTTP 409 with `verification_history_limit`.
 Exact retries remain available at either limit. The verification JSON body
 is capped at 48 MiB plus 64 KiB to accommodate escaped text. The history
-records no reviewer identity and lasts until the single-worker backend
-shuts down.
+records no reviewer identity. In PostgreSQL, decisions are append-only
+and request IDs survive server restarts.
 
 OpenAPI / Swagger UI is available at `/docs` when the server is running.
 
@@ -120,16 +123,17 @@ environment variables take precedence over Uvicorn's env file.
 
 With DATABASE_URL unset, the default backend runs without PostgreSQL.
 Setting it requires a working pa_runtime connection and schema version 1 at
-startup. A blank value fails. M5B only checks connectivity and permissions.
-Document and decision data still disappear when FastAPI stops.
+startup. A blank value fails. A storage failure returns an error without
+switching to memory. Earlier memory-only sessions are not migrated.
 
 For a separately provisioned database use the roles and schema from
 migrations/bootstrap.sql and supply MIGRATION_DATABASE_URL for pa_migrate.
 Run `python migrate.py up` to install the transactional schema. The down
 command is for empty test schemas only and refuses populated documents.
-Use `python test_postgres.py` to exercise up, down, up and the full backend
+Use `python test_postgres.py` to exercise up, down, up and the PostgreSQL verification and recovery
 suite on a randomly named Compose project. It removes its own test volume.
-Without Docker, run `python -m pytest tests -q` with DATABASE_URL unset.
+Add `--flutter` to run the live Flutter host workflow against that database.
+For the default backend suite, run `python -m pytest tests -q` with DATABASE_URL unset.
 
 Stop the development container while preserving its volume with
 

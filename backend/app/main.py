@@ -1,4 +1,5 @@
 import asyncio
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,13 +10,15 @@ from app.api.routes.health import router as health_router
 from app.core.config import APP_NAME, APP_VERSION
 from app.core.errors import register_exception_handlers
 from app.db.document_store import DocumentStore
+from app.db.pg_store import PostgresStore
 from app.db.postgres import check_database
 
 
 @asynccontextmanager
 async def lifespan_handler(app: FastAPI):
     await asyncio.to_thread(check_database)
-    store = DocumentStore()
+    url = os.getenv("DATABASE_URL")
+    store = PostgresStore(url) if url else DocumentStore()
     app.state.document_store = store
     try:
         yield

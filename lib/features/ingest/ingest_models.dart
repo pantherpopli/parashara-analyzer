@@ -61,6 +61,9 @@ final class DocumentSummary {
   final int pageCount;
 }
 
+List<DocumentSummary> decodeLibrary(JsonObject json) =>
+    _list(json, 'documents', DocumentSummary.fromJson);
+
 final class ExtractedPage {
   const ExtractedPage._({required this.pageNumber, required this.text});
 

@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import Query, APIRouter, Depends, Request, Response
 from python_multipart.exceptions import MultipartParseError
 from python_multipart.multipart import parse_options_header
 from starlette.concurrency import run_in_threadpool
@@ -140,6 +140,16 @@ async def retrieve_document(document_id: DocumentId, store: Store) -> dict:
     if record is not None and "summary" in record:
         return record
     raise AppError("not_found", "Document not found", 404)
+
+
+@router.get("")
+async def list_documents(
+    store: Store, response: Response,
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+) -> dict[str, list[DocumentSummary]]:
+    response.headers["Cache-Control"] = "no-store"
+    return {"documents": await store.list_documents(offset, limit)}
 
 
 @router.get("/{document_id}", response_model=DocumentSummary)

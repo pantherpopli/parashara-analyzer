@@ -1,8 +1,7 @@
 ﻿# M5A PostgreSQL design
 
-This is the design for M5B migrations. FastAPI still uses the lifespan store in
-`backend/app/db/document_store.py`. Keep its HTTP contracts and replace the
-storage dependency behind the routes. Flutter only talks to FastAPI.
+The PostgreSQL implementation lives in `backend/app/db/pg_store.py`.
+Without DATABASE_URL the API uses the in-memory document store. Flutter only talks to FastAPI.
 
 ## Logical schema
 
@@ -30,8 +29,9 @@ checks for nonblank corrections and the 500-character reason limit.
    atomically. Check page count, total extracted bytes (8 MiB), and extraction
    status against the pages. Reuse candidates_from_text for UUIDv5 generation
    and whitespace rules. Roll back the entire upload on failure. Discard PDF bytes.
-2. At READ COMMITTED lock the document row with SELECT FOR UPDATE before
-   checking request IDs. All writers take this lock. For an existing request
+2. At READ COMMITTED take a transaction advisory lock keyed by the canonical
+   document ID before checking request IDs. All decision writers take this
+   lock because the runtime role lacks UPDATE privileges for row locking. For an existing request
    compare candidate, expected version (stored version minus one), decision,
    correction and reason exactly. Return the original decision with 200 on
    a match or 409 on conflict, even if newer decisions exist.
@@ -40,7 +40,8 @@ checks for nonblank corrections and the 500-character reason limit.
    stale input with 409. Under the same lock enforce 1000 decisions and
    16 MiB cumulative corrections per document. Append version plus one and
    commit before returning 201. Never overwrite a decision.
-4. Read each review snapshot in one query or a repeatable-read transaction.
+4. Read immutable source rows and fetch all decisions in a single ordered
+   statement for a consistent view of the append-only history.
    Join candidates to their source pages in page order. No decision means
    pending. The latest acceptance exposes exact raw text, correction exposes
    corrected text, and rejection omits the candidate from verified output.

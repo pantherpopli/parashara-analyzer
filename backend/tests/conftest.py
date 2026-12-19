@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 
 import pytest
@@ -26,3 +27,9 @@ def _raise_unhandled() -> None:
 def client() -> Iterator[TestClient]:
     with TestClient(app, raise_server_exceptions=False) as test_client:
         yield test_client
+
+
+@pytest.fixture(autouse=True)
+def isolate_storage(monkeypatch):
+    if os.getenv("M5B_DISPOSABLE") != "yes":
+        monkeypatch.delenv("DATABASE_URL", raising=False)

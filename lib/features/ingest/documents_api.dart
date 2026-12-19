@@ -106,6 +106,12 @@ final class DocumentsApi {
   Future<BackendHealth> health() async =>
       _decode(await _request('GET', ['health']), {200}, BackendHealth.fromJson);
 
+  Future<List<DocumentSummary>> listDocuments(int offset) async => _decode(
+    await _request('GET', ['documents'], query: {'offset': '$offset', 'limit': '21'}),
+    {200},
+    decodeLibrary,
+  );
+
   Future<DocumentSummary> getDocument(String id) async => _decode(
     await _request('GET', _documentPath(id)),
     {200},

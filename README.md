@@ -24,7 +24,7 @@ findings, traditional remedies, and AI explanations must remain distinct.
 
 - Frontend: Flutter / Dart
 - Backend: Python / FastAPI (PDF import and verification)
-- Database: PostgreSQL 17 (schema and startup checks)
+- Database: PostgreSQL 17 (document and review storage)
 - Authentication: Supabase (not configured)
 - Documentation: Obsidian second brain + this repository
 
@@ -37,9 +37,10 @@ findings, traditional remedies, and AI explanations must remain distinct.
 
 ## Current milestone
 
-M5B is complete. The Windows and Android import and verification workflow
-still uses in-memory records. M5C will persist document metadata, pages and
-candidates. See [project status](docs/PROJECT_STATUS.md) for test results.
+M5 is complete. Choose Document library on Import Report to reopen a
+report. Start the API with `--env-file .env.runtime` after local database
+setup to retain reports across restarts. Without DATABASE_URL, records are
+temporary. M6 source-field modelling has begun. See [project status](docs/PROJECT_STATUS.md) for test results.
 
 Backend setup: see [`backend/README.md`](backend/README.md).
 

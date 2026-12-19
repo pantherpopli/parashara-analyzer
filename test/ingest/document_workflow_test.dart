@@ -55,6 +55,28 @@ const sample = SelectedPdf(name: filename, size: 6, openRead: sampleBytes);
 Stream<List<int>> sampleBytes() => Stream.value(utf8.encode('%PDF-1'));
 
 void main() {
+  testWidgets('reopens a library document without choosing or uploading a PDF', (tester) async {
+    final controller = workflow(MockClient((request) async {
+      expect(request.method, 'GET');
+      if (request.url.path == '/api/v1/documents') {
+        expect(request.url.queryParameters['offset'], '0');
+        return response({'documents': [summary()]});
+      }
+      expect(request.url.path, '/api/v1/documents/$id/text');
+      return response(extracted());
+    }), () async => fail('Picker should not open'));
+    await tester.pumpWidget(ParasharaAnalyzerApp(documentWorkflow: controller));
+    await tester.tap(find.text('Import Report'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Document library'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(filename));
+    await tester.pumpAndSettle();
+    expect(controller.document?.documentId, id);
+    expect(controller.text?.pages.single.text, original);
+  });
+
+
   testWidgets(
     'uploads a selected PDF and retains exact pages across navigation',
     (tester) async {

@@ -3,7 +3,41 @@ import os
 import secrets
 import subprocess
 import sys
+import shutil
+import socket
+import time
+from urllib.request import urlopen
 from pathlib import Path
+
+
+def live_flutter(root, url):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    origin = f"http://127.0.0.1:{port}"
+    server = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port)],
+        cwd=root, env={**os.environ, "DATABASE_URL": url},
+    )
+    try:
+        for _ in range(50):
+            if server.poll() is not None:
+                raise RuntimeError("Server exited")
+            try:
+                with urlopen(origin + "/api/v1/health", timeout=1):
+                    break
+            except OSError:
+                time.sleep(0.2)
+        else:
+            raise RuntimeError("Server startup timed out")
+        subprocess.run(
+            [shutil.which("flutter"), "test", "--no-pub", f"--dart-define=BACKEND_BASE_URL={origin}",
+             "tool/batch4d/host_workflow_test.dart"],
+            cwd=root.parent, check=True,
+        )
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
 
 
 def main():
@@ -29,9 +63,12 @@ def main():
         env["M5B_DISPOSABLE"] = "yes"
         subprocess.run([sys.executable, "migrate.py", "up"], env=env, cwd=root, check=True)
         subprocess.run(
-            [sys.executable, "-B", "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
+            [sys.executable, "-B", "-m", "pytest", "tests/test_database.py", "tests/test_persistence.py",
+             "tests/test_document_verification.py", "-q", "-p", "no:cacheprovider"],
             env=env, cwd=root, check=True,
         )
+        if "--flutter" in sys.argv:
+            live_flutter(root, env["DATABASE_URL"])
     finally:
         compose("down", "--volumes")
 
